@@ -25,8 +25,8 @@ export const validarRUT = (rut: string): boolean => {
 export const validarCorreo = (email: string): boolean => {
   if (!email) return false;
   const cleanEmail = email.trim().toLowerCase();
-  // Requiere nombre de usuario antes del @ y uno de los dominios permitidos
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@(duoc\.cl|profesor\.duoc\.cl|gmail\.com)$/;
+  // Agregamos cuchau\.cl y duocuc\.cl a los dominios permitidos:
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@(duoc\.cl|profesor\.duoc\.cl|duocuc\.cl|cuchau\.cl|gmail\.com)$/;
   return emailRegex.test(cleanEmail);
 };
 

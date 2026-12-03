@@ -21,19 +21,23 @@ export const CartModal: React.FC = () => {
     type: 'success' | 'danger';
     text: string;
   } | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const navigate = useNavigate();
 
   if (!isCartOpen) return null;
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
     if (!currentUser) {
       setIsCartOpen(false);
       navigate('/login');
       return;
     }
 
-    const res = checkout();
+    setIsProcessing(true);
+    const res = await checkout();
+    setIsProcessing(false);
+
     if (!res.success) {
       setCheckoutMessage({ type: 'danger', text: res.message || 'No se pudo procesar la compra.' });
       return;
@@ -41,7 +45,7 @@ export const CartModal: React.FC = () => {
 
     setCheckoutMessage({
       type: 'success',
-      text: `¡Compra realizada con éxito! Se ha descontado el stock de los productos. Gracias por tu compra, ${currentUser.name}.`,
+      text: res.message || `¡Compra realizada con éxito! Gracias por tu compra, ${currentUser.name}.`,
     });
 
     setTimeout(() => {
@@ -247,8 +251,13 @@ export const CartModal: React.FC = () => {
                     <button
                       className="btn btn-warning fw-bold px-4"
                       onClick={handleCheckout}
+                      disabled={isProcessing}
                     >
-                      {currentUser ? 'Confirmar Compra' : 'Iniciar Sesión y Comprar'}
+                      {isProcessing
+                        ? 'Procesando...'
+                        : currentUser
+                        ? 'Confirmar Compra'
+                        : 'Iniciar Sesión y Comprar'}
                     </button>
                   </div>
                 </div>

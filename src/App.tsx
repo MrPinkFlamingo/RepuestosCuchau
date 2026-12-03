@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { AppProvider } from './context/AppContext';
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { AppProvider, useApp } from './context/AppContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CartModal } from './components/Cart/CartModal';
@@ -30,6 +30,33 @@ const ScrollToTop: React.FC = () => {
   return null;
 };
 
+// 🔒 Componente de Ruta Protegida (Rúbrica DuocUC IE3.3.3)
+interface RutaProtegidaProps {
+  children: React.ReactElement;
+  rolRequerido?: 'ADMIN' | 'CLIENTE';
+}
+
+const RutaProtegida: React.FC<RutaProtegidaProps> = ({ children, rolRequerido }) => {
+  const { currentUser } = useApp();
+
+  // 1. Si el usuario no ha iniciado sesión, redirigir a /login
+  if (!currentUser) {
+    return <Navigate to="/login" replace />;
+  }
+
+  // 2. Si la ruta exige rol ADMIN, verificar si tiene ROLE_ADMIN o Administrador
+  if (rolRequerido === 'ADMIN') {
+    const esAdmin = currentUser.role === 'Administrador' || currentUser.roles?.includes('ROLE_ADMIN');
+    if (!esAdmin) {
+      // Un cliente común intentando entrar al panel admin es devuelto a la portada
+      return <Navigate to="/" replace />;
+    }
+  }
+
+  // 3. Usuario autenticado y con permisos válidos
+  return children;
+};
+
 export const App: React.FC = () => {
   return (
     <AppProvider>
@@ -45,6 +72,7 @@ export const App: React.FC = () => {
           {/* Contenido principal dinámico según la ruta */}
           <main className="flex-grow-1">
             <Routes>
+              {/* Rutas Públicas */}
               <Route path="/" element={<Home />} />
               <Route path="/productos" element={<Products />} />
               <Route path="/producto/:id" element={<ProductDetail />} />
@@ -53,11 +81,42 @@ export const App: React.FC = () => {
               <Route path="/contactos" element={<Contact />} />
               <Route path="/login" element={<Login />} />
               <Route path="/registro" element={<Register />} />
-              <Route path="/admin" element={<Admin />} />
-              <Route path="/gestion-productos" element={<ProductManagement />} />
-              <Route path="/gestion-ordenes" element={<OrderManagement />} />
-              <Route path="/gestion-usuarios" element={<UserManagement />} />
-              {/* Ruta por defecto para cualquier ruta no encontrada */}
+
+              {/* Rutas Protegidas de Administración (Exigen rol ADMIN) */}
+              <Route
+                path="/admin"
+                element={
+                  <RutaProtegida rolRequerido="ADMIN">
+                    <Admin />
+                  </RutaProtegida>
+                }
+              />
+              <Route
+                path="/gestion-productos"
+                element={
+                  <RutaProtegida rolRequerido="ADMIN">
+                    <ProductManagement />
+                  </RutaProtegida>
+                }
+              />
+              <Route
+                path="/gestion-ordenes"
+                element={
+                  <RutaProtegida rolRequerido="ADMIN">
+                    <OrderManagement />
+                  </RutaProtegida>
+                }
+              />
+              <Route
+                path="/gestion-usuarios"
+                element={
+                  <RutaProtegida rolRequerido="ADMIN">
+                    <UserManagement />
+                  </RutaProtegida>
+                }
+              />
+
+              {/* Ruta por defecto */}
               <Route path="*" element={<Home />} />
             </Routes>
           </main>

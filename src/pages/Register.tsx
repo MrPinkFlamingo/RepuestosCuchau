@@ -9,7 +9,6 @@ import {
 } from '../utils/validations';
 import { ActionButton } from '../components/Button/ActionButton';
 import { useApp } from '../context/AppContext';
-import { UserItem } from '../data/users';
 
 export const Register: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -91,7 +90,7 @@ export const Register: React.FC = () => {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setTouched(true);
 
@@ -113,23 +112,32 @@ export const Register: React.FC = () => {
       return;
     }
 
-    // Crear el nuevo usuario en el estado reactivo en memoria
-    const newId = `USR-00${users.length + 1}`;
-    const newUser: UserItem = {
-      id: newId,
-      name: `${formData.firstName.trim()} ${formData.lastName.trim()}`,
+    // Guardar el nuevo usuario en PostgreSQL (ms-usuarios)
+    const result = await registerUser({
+      name: formData.firstName.trim(),
+      apellidos: formData.lastName.trim(),
       rut: formData.rut.trim(),
+      fechaNacimiento: formData.birthDate.trim(),
       email: cleanEmail,
       password: formData.password,
       role: 'Cliente',
       status: 'Activo',
-    };
+      region: formData.region,
+      ciudad: formData.city,
+      direccion: formData.address.trim(),
+    });
 
-    registerUser(newUser);
+    if (!result.success) {
+      setAlert({
+        type: 'danger',
+        text: result.error || 'No se pudo completar el registro en la base de datos.',
+      });
+      return;
+    }
 
     setAlert({
       type: 'success',
-      text: '¡Cuenta creada con éxito! Ahora puedes iniciar sesión con tu correo y contraseña.',
+      text: '¡Cuenta creada con éxito en la base de datos! Ahora puedes iniciar sesión con tu correo y contraseña.',
     });
 
     setTimeout(() => {

@@ -16,7 +16,7 @@ export const Login: React.FC = () => {
   const isEmailValid = email ? validarCorreo(email) : false;
   const isPasswordValid = password.length > 0;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setTouched(true);
 
@@ -36,7 +36,7 @@ export const Login: React.FC = () => {
       return;
     }
 
-    const result = login(email, password);
+    const result = await login(email, password);
 
     if (!result.success) {
       setAlert({
@@ -114,11 +114,9 @@ export const Login: React.FC = () => {
               {/* Sugerencias para pruebas rápidas */}
               <div className="card bg-light border-0 mt-4 p-3 small text-muted">
                 <div className="fw-bold text-dark mb-1">
-                  <i className="bi bi-info-circle me-1 text-warning"></i>Cuentas precargadas de prueba (Contraseña: <strong>1</strong>):
+                  <i className="bi bi-info-circle me-1 text-warning"></i>Cuenta Administrador de Productos (PostgreSQL):
                 </div>
-                <div><strong>Admin:</strong> carlos@profesor.duoc.cl</div>
-                <div><strong>Vendedor:</strong> juan.perez@duoc.cl</div>
-                <div><strong>Cliente:</strong> maria.lopez@gmail.com</div>
+                <div><strong>Admin:</strong> admin@cuchau.cl / <strong>Contraseña:</strong> admin123</div>
               </div>
 
               <div className="text-center mt-4">
